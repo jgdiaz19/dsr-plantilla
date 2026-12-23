@@ -25,14 +25,14 @@ npm run arriba      # construye y levanta las dos sedes
 npm run test:red    # prueba el contrato por la red
 ```
 
-Con las sedes arriba, pregúntales con curl:
+Con las sedes en ejecución, consulta su estado con curl:
 
 ```bash
 curl http://localhost:3000/salud     # sede en TypeScript
-curl http://localhost:8080/vecina    # la sede en Java le pregunta a la de TypeScript
+curl http://localhost:8080/vecina    # la sede en Java consulta a la de TypeScript
 ```
 
-Ahora provoca una falla y observa qué responde la sede que sigue viva:
+Después provoca una falla y observa la respuesta de la sede que permanece activa:
 
 ```bash
 docker compose stop sede-java
@@ -57,7 +57,7 @@ En PowerShell o CMD usa `.\mvnw.cmd` en lugar de `./mvnw`.
 ## Estructura
 
 ```
-contratos/        # lo que cada servicio promete: se escribe antes que el código
+contratos/        # interfaz de cada servicio; se define antes de escribir el código
 servicio-ts/      # sede en TypeScript (Node.js la ejecuta sin compilar)
 servicio-java/    # sede en Java (solo JDK, un hilo virtual por petición)
 pruebas/          # pruebas de contrato por la red, iguales para cualquier lenguaje
