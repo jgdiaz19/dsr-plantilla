@@ -1,0 +1,58 @@
+# El contrato se escribe antes que el código: los dos servicios lo cumplen.
+openapi: 3.1.0
+info:
+  title: Sede de la Biblioteca Universitaria
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Sede en TypeScript
+  - url: http://localhost:8080
+    description: Sede en Java
+paths:
+  /salud:
+    get:
+      operationId: consultarSalud
+      summary: Estado de esta sede
+      responses:
+        "200":
+          description: La sede está activa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Salud" }
+  /vecina:
+    get:
+      operationId: consultarVecina
+      summary: Estado de la otra sede, consultado por la red
+      responses:
+        "200":
+          description: La sede vecina respondió
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [vecina]
+                properties:
+                  vecina: { $ref: "#/components/schemas/Salud" }
+        "502": { $ref: "#/components/responses/Problema" }
+        "504": { $ref: "#/components/responses/Problema" }
+components:
+  schemas:
+    Salud:
+      type: object
+      required: [sede, estado]
+      properties:
+        sede: { type: string, examples: [xalapa] }
+        estado: { type: string, enum: [activa] }
+    Problema:
+      description: Formato de errores de RFC 9457
+      type: object
+      required: [title, status]
+      properties:
+        title: { type: string }
+        status: { type: integer }
+  responses:
+    Problema:
+      description: La sede vecina no respondió bien (502) o a tiempo (504)
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problema" }

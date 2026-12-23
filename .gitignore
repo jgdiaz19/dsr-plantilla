@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+target/
+.env
+.env.*
+.DS_Store
+.idea/
+*.pcap
+*.pcapng

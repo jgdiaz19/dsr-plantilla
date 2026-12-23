@@ -1,0 +1,29 @@
+# Dos sedes de la biblioteca en la misma red. Dentro de ella cada una se llama por su nombre de servicio.
+services:
+  sede-ts:
+    build:
+      context: .
+      dockerfile: servicio-ts/Dockerfile
+    environment:
+      PUERTO: "3000"
+      SEDE: xalapa
+      VECINA: http://sede-java:8080
+    ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/salud"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  sede-java:
+    build: servicio-java
+    environment:
+      PUERTO: "8080"
+      SEDE: ixtaczoquitlan
+      VECINA: http://sede-ts:3000
+    ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/app/servicio.jar", "mx.uv.dsr.Revisar"]
+      interval: 3s
+      timeout: 3s
+      retries: 15

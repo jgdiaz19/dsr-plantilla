@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tipos (TypeScript estricto)
+        run: npm run typecheck
+      - name: Linter (ESLint)
+        run: npm run lint
+      - name: Formato (Prettier)
+        run: npm run format:check
+      - name: Pruebas de unidad (Vitest)
+        run: npm test
+
+  java:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: servicio-java
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - name: Compilación y pruebas (JUnit)
+        run: ./mvnw -B -q verify
+      - name: Formato (google-java-format)
+        run: ./mvnw -B -q spotless:check
+
+  contrato:
+    needs: [typescript, java]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Levantar los contenedores
+        run: npm run arriba
+      - name: Pruebas de contrato por la red
+        run: npm run test:red
+      - name: Registros de los contenedores
+        if: failure()
+        run: docker compose logs

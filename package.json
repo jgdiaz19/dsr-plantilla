@@ -1,0 +1,34 @@
+{
+  "name": "dsr-plantilla",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plantilla de prácticas de Desarrollo de Sistemas en Red (LIS UV)",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "servicio-ts",
+    "pruebas"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project servicio-ts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "arriba": "docker compose up --build --wait",
+    "abajo": "docker compose down",
+    "test:red": "vitest run --project pruebas"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
